@@ -14,10 +14,11 @@ Nix で管理しない部分 (設定リポジトリ、本体の導入、secret �
 | 設定 | `config.yaml` などは private リポジトリ `thinceller/dot-hermes` に置き、`~/.hermes/workspace/dot-hermes` の clone へ out-of-store symlink で向ける |
 | secret | sops-nix (home-manager) で `~/.hermes/.env` に配置 |
 | メインモデル | Anthropic API の Sonnet 5.5 |
-| サブエージェント、auxiliary、fallback | OpenCode Go の `kimi-k2.7-code` |
+| サブエージェント、auxiliary、fallback | OpenCode Go の `claude-haiku-5-5` |
+| Bot | Bot Mode の Bot として `mail`、`finance`、`sfl` の 3 つの profile を置く。詳しくは「Bot」の節 |
 | 窓口 | Webapp を Tailscale Serve の HTTPS で開く。通知は ntfy (送信専用) |
 | 引き継ぐ機能 | vault 連携 (skill 2 つと `session-vault-export` プラグイン) だけ |
-| 使わないもの | Slack、kanban、worker profile、design-pipeline skill |
+| 使わないもの | Slack、kanban、design-pipeline skill |
 
 Nix パッケージを使わない理由: upstream v0.23.5 は JS 依存の固定ハッシュを `nix/pnpm-deps-hash` の
 1 ファイルで全プラットフォーム共通に持つ。aarch64-darwin では別の値
@@ -117,6 +118,28 @@ Hermes は設定や skill を変えるたびに、このリポジトリへ commi
 差分が残っていたら、Hermes に依頼するか自分で commit する。
 この変更は dotfiles の CI を通らない。
 壊れた `config.yaml` が commit されても、気付くのは Hermes の起動時になる。
+
+## Bot
+
+秘書チームとして、default (窓口) のほかに 3 つの profile を置く。
+
+| profile | 担当 | メインモデル | terminal |
+|---|---|---|---|
+| `mail` | メールのトリアージ、フィッシングの見守り | Anthropic の Sonnet 5.5 | docker (OrbStack) |
+| `finance` | 家計の見守り、サブスクの棚卸し | OpenCode Go の `claude-haiku-5-5` | docker (OrbStack) |
+| `sfl` | SFL の順位・日程・見所 | OpenCode Go の `claude-haiku-5-5` | なし (terminal と file を外す) |
+
+- profile は deploy より前に `hermes profile create <name> --no-alias --description "<役割>"` で作る。
+  deploy が先だと、置かれた `config.yaml` などを既存の profile とみなして `profile create` が止まる。
+  作った直後の `config.yaml`、`SOUL.md`、`.env` は deploy で symlink に置き換わる
+  (元のファイルは `.backup` に退避されるので、確認後に消す)。
+- symlink の先は dot-hermes の clone なので、dot-hermes 側に `profiles/` が入ってから deploy する。
+  順序が逆になると symlink が宙に浮き、Bot が既定値 (terminal が local) の設定で動く。
+- `config.yaml` と `SOUL.md` の実体は dot-hermes の `profiles/<name>/` にある。
+- `.env` は `~/.hermes/.env` を指し、default と同じ secret を共有する。
+- default の gateway が `gateway.multiplex_profiles: true` で全 profile を受け持つ。
+- profile はファイルを隔離しない。terminal を持つ Bot は同じ OS ユーザーとしてホームディレクトリ全体を読めるので、
+  信用できない入力を読む `mail` と `finance` は terminal を docker backend で動かす。
 
 ## 本体の導入
 

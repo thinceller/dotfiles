@@ -8,6 +8,30 @@ let
   hermesHome = "${config.home.homeDirectory}/.hermes";
   rootDir = "${hermesHome}/workspace/dot-hermes";
   symlink = config.lib.file.mkOutOfStoreSymlink;
+
+  # Bot Mode の Bot (Hermes の profile)。設定は dot-hermes の profiles/<name>/ に置く。
+  # .env は default と同じ sops の secret を共有する (ntfy は送信専用なので受信は重複しない)。
+  botProfiles = [
+    "mail"
+    "finance"
+    "sfl"
+  ];
+  botProfileFiles = lib.listToAttrs (
+    lib.concatMap (name: [
+      {
+        name = ".hermes/profiles/${name}/config.yaml";
+        value.source = symlink "${rootDir}/profiles/${name}/config.yaml";
+      }
+      {
+        name = ".hermes/profiles/${name}/SOUL.md";
+        value.source = symlink "${rootDir}/profiles/${name}/SOUL.md";
+      }
+      {
+        name = ".hermes/profiles/${name}/.env";
+        value.source = symlink "${hermesHome}/.env";
+      }
+    ]) botProfiles
+  );
 in
 lib.mkIf (userConfig.hostname == "kohei-m4-mac-mini") {
   # 本体は公式インストーラで導入する (upstream の Nix パッケージは pnpm 依存の
@@ -21,7 +45,8 @@ lib.mkIf (userConfig.hostname == "kohei-m4-mac-mini") {
     ".hermes/SOUL.md".source = symlink "${rootDir}/SOUL.md";
     ".hermes/workspace/AGENTS.md".source = symlink "${rootDir}/workspace/AGENTS.md";
     ".hermes/plugins/session-vault-export".source = symlink "${rootDir}/plugins/session-vault-export";
-  };
+  }
+  // botProfileFiles;
 
   sops.secrets."hermes-env" = {
     sopsFile = ../../../secrets/hermes-mac.env;
