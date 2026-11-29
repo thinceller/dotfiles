@@ -11,13 +11,14 @@ Nix で管理しない部分 (設定リポジトリ、本体の導入、secret �
 | 本体の導入 | upstream の公式インストーラ (`install.sh`)。Nix パッケージは使わない |
 | 追従 | `hermes update` (stable チャンネル) |
 | 常駐 | `hermes gateway install` が作る launchd agent。Nix では定義しない |
-| 設定 | `config.yaml` などは private リポジトリ `thinceller/dot-hermes` に置き、`~/.hermes/workspace/dot-hermes` の clone へ out-of-store symlink で向ける |
+| 設定 | `config.yaml` などは private リポジトリ `thinceller/dot-hermes` に置き、`~/.hermes/workspace/dot-hermes` の clone へ symlink で向ける。symlink は dot-hermes の `bin/link` が張る |
 | secret | sops-nix (home-manager) で `~/.hermes/.env` に配置 |
 | メインモデル | Anthropic API の Sonnet 5.5 |
-| サブエージェント、auxiliary、fallback | OpenCode Go の `kimi-k2.7-code` |
+| サブエージェント、auxiliary、fallback | OpenCode Go の `claude-haiku-5-5` |
+| Bot | Bot Mode の Bot として `mail`、`finance`、`sfl` の 3 つの profile を置く。詳しくは「Bot」の節 |
 | 窓口 | Webapp を Tailscale Serve の HTTPS で開く。通知は ntfy (送信専用) |
 | 引き継ぐ機能 | vault 連携 (skill 2 つと `session-vault-export` プラグイン) だけ |
-| 使わないもの | Slack、kanban、worker profile、design-pipeline skill |
+| 使わないもの | Slack、kanban、design-pipeline skill |
 
 Nix パッケージを使わない理由: upstream v0.23.5 は JS 依存の固定ハッシュを `nix/pnpm-deps-hash` の
 1 ファイルで全プラットフォーム共通に持つ。aarch64-darwin では別の値
@@ -27,17 +28,35 @@ Nix パッケージを使わない理由: upstream v0.23.5 は JS 依存の固�
 設定を dotfiles に置かない理由: 設定や skill は Hermes 自身が日常的に書き換える。
 public で master が自動 deploy される dotfiles に置くと、意図しない diff と公開が問題になる。
 
-Nix が持つのは設定の symlink と secret の配置だけで、定義は `home-manager/programs/hermes/default.nix` にある。
-配置されるファイルは次の 6 つ。
+symlink も dotfiles では張らない理由: symlink の宣言 (dotfiles) と先のファイル (dot-hermes) が別々のリポジトリにあると、
+反映の順序によって先の無い symlink ができる。宣言と実体を同じリポジトリに置けば、両方が同じ commit に入る。
+ただし `bin/link` は自動では走らないので、symlink にするファイルを足したときは手で実行する。
+
+Nix が持つのは secret の配置だけで、定義は `home-manager/programs/hermes/default.nix` にある。
+配置されるファイルは次の 2 つ。
 
 | 配置先 | 元 | 種類 |
 |---|---|---|
-| `~/.hermes/config.yaml` | `~/.hermes/workspace/dot-hermes/config.yaml` | out-of-store symlink |
-| `~/.hermes/SOUL.md` | `~/.hermes/workspace/dot-hermes/SOUL.md` | out-of-store symlink |
-| `~/.hermes/workspace/AGENTS.md` | `~/.hermes/workspace/dot-hermes/workspace/AGENTS.md` | out-of-store symlink |
-| `~/.hermes/plugins/session-vault-export` | `~/.hermes/workspace/dot-hermes/plugins/session-vault-export` (ディレクトリ) | out-of-store symlink |
 | `~/.hermes/.env` | `secrets/hermes-mac.env` | sops-nix が復号した dotenv への symlink |
 | `~/.hermes/github-ssh-key` | `secrets/oberon.yaml` の `hermes-github-ssh-key` | sops-nix が復号した SSH 秘密鍵への symlink (mode 0400) |
+
+設定の symlink は、dot-hermes の `bin/link` が次のように張る。
+`bin/link` は人間がレビューしてから実行する。Hermes 自身には実行させない。
+`bin/link` は Hermes が commit する clone の中にあるので、実行の前に最近の変更を確かめる。
+
+```bash
+git -C ~/.hermes/workspace/dot-hermes status --short bin/link
+git -C ~/.hermes/workspace/dot-hermes log -p -3 -- bin/link
+```
+
+| 配置先 | 元 |
+|---|---|
+| `~/.hermes/config.yaml` | `~/.hermes/workspace/dot-hermes/config.yaml` |
+| `~/.hermes/SOUL.md` | `~/.hermes/workspace/dot-hermes/SOUL.md` |
+| `~/.hermes/workspace/AGENTS.md` | `~/.hermes/workspace/dot-hermes/workspace/AGENTS.md` |
+| `~/.hermes/plugins/session-vault-export` | `~/.hermes/workspace/dot-hermes/plugins/session-vault-export` (ディレクトリ) |
+| `~/.hermes/profiles/<name>/config.yaml`、`SOUL.md` | `~/.hermes/workspace/dot-hermes/profiles/<name>/` の同名ファイル |
+| `~/.hermes/profiles/<name>/.env` | `~/.hermes/.env` (default と同じ secret を共有する) |
 
 skill (`~/.hermes/workspace/dot-hermes/skills`) は symlink せず、`config.yaml` の `skills.create_dir` が直接指す。
 Hermes が新しく作る skill もここに入る。
@@ -63,7 +82,7 @@ mv ~/.hermes ~/.hermes.old
 退避先は存在しない名前にする。
 
 clone が `~/.hermes/workspace/dot-hermes` にある状態で `mv ~/.hermes ...` を実行すると、clone ごと移動する。
-その場合は clone を `~/.hermes/workspace/dot-hermes` に戻してから、手動で switch して symlink と secret を配置し直す (`docs/reference/mac-mini-deploy.md` の手動 fallback と同じ)。
+その場合は clone を `~/.hermes/workspace/dot-hermes` に戻してから、手動で switch して secret を配置し直し (`docs/reference/mac-mini-deploy.md` の手動 fallback と同じ)、`bin/link` を実行する。
 
 ```bash
 sudo darwin-rebuild switch --flake ~/.dotfiles#kohei-m4-mac-mini
@@ -72,7 +91,7 @@ sudo darwin-rebuild switch --flake ~/.dotfiles#kohei-m4-mac-mini
 deploy 済みかどうかは次で確かめる。2 つとも symlink として表示されればよい。
 
 ```bash
-ls -l ~/.hermes/config.yaml ~/.hermes/.env
+ls -l ~/.hermes/.env ~/.hermes/github-ssh-key
 ```
 
 - Claude Console の API key。claude.ai の Settings > Billing で Console の organization をリンクし、
@@ -109,7 +128,19 @@ git config user.email "hermes@thinceller.dev"
 git config commit.gpgsign false
 ```
 
-clone が無い間は、`~/.hermes/config.yaml` などの symlink が宙に浮く。
+clone の後に `bin/link` を実行し、設定の symlink を張る。何度実行しても同じ結果になる。
+
+```bash
+~/.hermes/workspace/dot-hermes/bin/link --dry-run
+~/.hermes/workspace/dot-hermes/bin/link
+```
+
+張る場所にある通常ファイルの中身が元と同じなら、そのまま symlink に置き換える。
+中身が違えば、そのファイルは張らずに差分を表示し (`.env` は secret が出るので差分を出さない)、残りを処理してから exit 1 で終わる。
+内容を確かめてから `--backup` を付けて実行すると、`<name>.backup` に退避して張る。
+
+この時点で Bot の profile がまだ無ければ、Bot の分は「stop」になり exit 1 で終わる。
+root の 4 つは張られるので、Bot の分は「Bot」の節で `profile create` の後に張る。
 
 Hermes は設定や skill を変えるたびに、このリポジトリへ commit と push を行う。
 手順は `workspace/AGENTS.md` にある。
@@ -133,11 +164,31 @@ curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash -s -- --skip-
 
 導入後に `ls -l ~/.hermes/config.yaml` を実行し、symlink のままであることを確認する。
 あわせて `git -C ~/.hermes/workspace/dot-hermes diff config.yaml` を実行し、意図しない差分が出ていないことを確認する。
-通常ファイルに置き換わっていたら、削除して switch し直す。
+通常ファイルに置き換わっていたら、内容を確かめてから `bin/link --backup` を実行する。
+
+## Bot
+
+秘書チームとして、default (窓口) のほかに 3 つの profile を置く。
+
+| profile | 担当 | メインモデル | terminal |
+|---|---|---|---|
+| `mail` | メールのトリアージ、フィッシングの見守り | Anthropic の Sonnet 5.5 | docker (OrbStack) |
+| `finance` | 家計の見守り、サブスクの棚卸し | OpenCode Go の `claude-haiku-5-5` | docker (OrbStack) |
+| `sfl` | SFL の順位・日程・見所 | OpenCode Go の `claude-haiku-5-5` | なし (terminal と file を外す) |
+
+- profile は、`bin/link` より前に `hermes profile create <name> --no-alias --description "<役割>"` で作る。
+  `bin/link` は、profile のディレクトリが無ければ止まる。先に `config.yaml` などを置くと、
+  `profile create` が既存の profile とみなして止まるため。
+- `profile create` が作った `config.yaml`、`SOUL.md`、`.env` は、`bin/link --backup` で退避して symlink にする。
 
 ```bash
-sudo darwin-rebuild switch --flake ~/.dotfiles#kohei-m4-mac-mini
+hermes profile create mail --no-alias --description "<役割>"
+~/.hermes/workspace/dot-hermes/bin/link --backup
 ```
+
+- default の gateway が `gateway.multiplex_profiles: true` で全 profile を受け持つ。
+- profile はファイルを隔離しない。terminal を持つ Bot は同じ OS ユーザーとしてホームディレクトリ全体を読めるので、
+  信用できない入力を読む `mail` と `finance` は terminal を docker backend で動かす。
 
 ## secret の実値を入れる
 
@@ -262,6 +313,23 @@ hermes gateway stop && hermes gateway start
 
 モデル ID `claude-sonnet-5-5` が Hermes 側で通らなかった場合は、`hermes model` で選び直す。
 その後、dot-hermes で `config.yaml` の diff を commit して push する。
+
+## home-manager の symlink からの移行
+
+以前は dotfiles の home-manager が root の 4 つの symlink を張っていた。
+`home.file` から外して deploy すると、home-manager はその link を消す。
+link が無いまま gateway が起動すると、禁止事項の節が無い既定の `SOUL.md` が通常ファイルとして作られるので、
+切り替えの間は gateway を止めておく。
+
+1. 実機の clone の差分を片付けて、`bin/link` が入った dot-hermes を取り込む
+2. `bin/link --dry-run` を実行し、root の 4 つが「stop: ... は home-manager の管理下」になることを確かめる
+3. `hermes gateway stop`
+4. `home.file` を外した dotfiles を master に入れ、comin の deploy を待つ。`ls -l ~/.hermes` で 4 つの link が消えたことを確かめる
+5. `bin/link` を実行し、中身の違う通常ファイルが残っていれば確かめてから `bin/link --backup` を実行する
+6. `ls -l ~/.hermes ~/.hermes/profiles/*/` と `git -C ~/.hermes/workspace/dot-hermes status --short` を確かめてから `hermes gateway start`
+
+`bin/link` は home-manager の link を張り替えずに止まる。張り替えた後で、まだ `home.file` が残った dotfiles が deploy されると、
+home-manager が見覚えの無い link とみなして activation 全体が失敗するため。
 
 ## 既知の注意点
 

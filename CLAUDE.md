@@ -36,8 +36,8 @@ kohei-m4-mac-mini と oberon は master push 時に comin が自動 deploy す�
 (`docs/reference/mac-mini-deploy.md` / `docs/reference/oberon-deploy.md`)。
 
 mac-mini の Hermes Agent は公式インストーラで導入しており、設定の実体は private リポジトリ
-`thinceller/dot-hermes` (clone は `~/.hermes/workspace/dot-hermes`) にある。Nix が持つのはその clone への
-symlink と secret だけ (`home-manager/programs/hermes/`)。実機の手順は `docs/reference/hermes-mac-mini.md` を参照。
+`thinceller/dot-hermes` (clone は `~/.hermes/workspace/dot-hermes`) にある。clone への symlink は dot-hermes の
+`bin/link` が張り、Nix が持つのは secret だけ (`home-manager/programs/hermes/`)。実機の手順は `docs/reference/hermes-mac-mini.md` を参照。
 
 ### Dependency update PRs
 
