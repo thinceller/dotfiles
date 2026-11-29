@@ -23,6 +23,7 @@
     "codex-app"
     "discord"
     "google-chrome"
+    "hermes-desktop"
     "obsidian"
     "readdle-spark"
     "slack"
