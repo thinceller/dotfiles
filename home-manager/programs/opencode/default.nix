@@ -32,13 +32,13 @@ lib.mkIf userConfig.isPersonal {
     ];
 
     settings = {
-      model = "opencode-go/gpt-5.6-luna";
-      small_model = "opencode-go/deepseek-v4-flash";
-      autoupdate = false;
+      model = "opencode-go/gpt-6-luna";
+      agents.title.model = "opencode-go/deepseek-v4.1-flash";
+      update = "disable";
       share = "manual";
-      snapshot = true;
+      snapshots = true;
 
-      plugin = [
+      plugins = [
         "superpowers@git+https://github.com/obra/superpowers.git"
       ];
 
@@ -56,35 +56,7 @@ lib.mkIf userConfig.isPersonal {
         auto = false;
       };
 
-      permission = {
-        bash = {
-          "*" = "ask";
-          "ls*" = "allow";
-          "grep*" = "allow";
-          "git status*" = "allow";
-          "git diff*" = "allow";
-          "git log*" = "allow";
-          "rm*" = "ask";
-          "git merge*" = "ask";
-          "git rebase*" = "ask";
-          "git push*" = "ask";
-          "sudo*" = "deny";
-        };
-        webfetch = "allow";
-        websearch = "allow";
-        read = {
-          "*" = "allow";
-          "*.env" = "deny";
-          "*.env.*" = "deny";
-          "~/.ssh/**" = "deny";
-        };
-        edit = {
-          "*" = "allow";
-          "*.env*" = "deny";
-          "~/.ssh/**" = "deny";
-        };
-        external_directory = "ask";
-      };
+      permissions = import ./permissions.nix;
 
       watcher = {
         ignore = [
