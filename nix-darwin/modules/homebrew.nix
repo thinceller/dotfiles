@@ -5,8 +5,10 @@
     onActivation = {
       # GUI アプリ (casks) は各アプリの自動更新に任せる。darwin-rebuild 中の
       # 更新は起動中のアプリを壊すことがある (dia で発生) ため upgrade しない。
-      # brews の更新も手動 (`brew update && brew upgrade`) になる点に注意。
-      autoUpdate = false;
+      # brews の更新も手動 (`brew upgrade`) になる点に注意。
+      # メタデータは更新する。古い cask 定義のままだと、新規追加した cask が
+      # 配布元から消えた旧版 URL を取りに行き 404 で activation ごと失敗する。
+      autoUpdate = true;
       upgrade = false;
       # nix-darwin master (2026-06-17 以降) は cleanup = "uninstall" 時に
       # deprecated な --cleanup ではなく --force-cleanup を渡すようになった。
