@@ -18,8 +18,11 @@
     # unstable はビルドキャッシュが Hydra に追いつかないことがあり、
     # 2GB RAM の kexec installer 上で大きな build が走ると OOM するため。
     nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-25.11";
+    # activate-user 削除 (nix-darwin #1825) の直前に固定。comin の darwin deploy が
+    # activate-user を前提にしており壊れるため (nlewo/comin#238)。comin input を
+    # comin#239 を含む rev に上げたら pin を外し、update.yml の pinned からも消す。
     nix-darwin = {
-      url = "github:LnL7/nix-darwin";
+      url = "github:LnL7/nix-darwin/99de553ddfa9052644c6df5f621eb0ddc6812e51";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     home-manager = {
