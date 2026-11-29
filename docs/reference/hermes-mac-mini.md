@@ -1,8 +1,10 @@
 # mac-mini の Hermes Agent
 
 `kohei-m4-mac-mini` で動かす Hermes Agent のセットアップ手順。
-Nix で管理しない部分 (設定リポジトリ、本体の導入、secret の実値、vault の clone、launchd、Tailscale Serve) と、
+Nix で管理しない部分 (本体の導入、secret の実値、vault の clone、launchd、Tailscale Serve) と、
 動作確認の項目をまとめる。
+設定の実体は private の設定リポジトリにあり、その clone と symlink の手順は設定リポジトリの README にある。
+このリポジトリは public なので、設定リポジトリの名前やパスは書かない。
 
 ## 概要
 
@@ -11,13 +13,14 @@ Nix で管理しない部分 (設定リポジトリ、本体の導入、secret �
 | 本体の導入 | upstream の公式インストーラ (`install.sh`)。Nix パッケージは使わない |
 | 追従 | `hermes update` (stable チャンネル) |
 | 常駐 | `hermes gateway install` が作る launchd agent。Nix では定義しない |
-| 設定 | `config.yaml` などは private リポジトリ `thinceller/dot-hermes` に置き、`~/.hermes/workspace/dot-hermes` の clone へ out-of-store symlink で向ける |
+| 設定 | `config.yaml` などは private の設定リポジトリに置き、`~/.hermes/workspace/` の下の clone へ symlink で向ける。symlink は設定リポジトリの `bin/link` が張る |
 | secret | sops-nix (home-manager) で `~/.hermes/.env` に配置 |
 | メインモデル | Anthropic API の Sonnet 5.5 |
-| サブエージェント、auxiliary、fallback | OpenCode Go の `kimi-k2.7-code` |
+| サブエージェント、auxiliary、fallback | OpenCode Go の `claude-haiku-5-5` |
+| Bot | Bot Mode の Bot として `mail`、`finance`、`sfl` の 3 つの profile を置く。詳しくは「Bot」の節 |
 | 窓口 | Webapp を Tailscale Serve の HTTPS で開く。通知は ntfy (送信専用) |
 | 引き継ぐ機能 | vault 連携 (skill 2 つと `session-vault-export` プラグイン) だけ |
-| 使わないもの | Slack、kanban、worker profile、design-pipeline skill |
+| 使わないもの | Slack、kanban、design-pipeline skill |
 
 Nix パッケージを使わない理由: upstream v0.23.5 は JS 依存の固定ハッシュを `nix/pnpm-deps-hash` の
 1 ファイルで全プラットフォーム共通に持つ。aarch64-darwin では別の値
@@ -27,23 +30,19 @@ Nix パッケージを使わない理由: upstream v0.23.5 は JS 依存の固�
 設定を dotfiles に置かない理由: 設定や skill は Hermes 自身が日常的に書き換える。
 public で master が自動 deploy される dotfiles に置くと、意図しない diff と公開が問題になる。
 
-Nix が持つのは設定の symlink と secret の配置だけで、定義は `home-manager/programs/hermes/default.nix` にある。
-配置されるファイルは次の 6 つ。
+symlink も dotfiles では張らない理由: symlink の宣言 (dotfiles) と先のファイル (設定リポジトリ) が別々のリポジトリにあると、
+反映の順序によって先の無い symlink ができる。宣言と実体を同じリポジトリに置けば、両方が同じ commit に入る。
+
+Nix が持つのは secret の配置だけで、定義は `home-manager/programs/hermes/default.nix` にある。
+配置されるファイルは次の 2 つ。
 
 | 配置先 | 元 | 種類 |
 |---|---|---|
-| `~/.hermes/config.yaml` | `~/.hermes/workspace/dot-hermes/config.yaml` | out-of-store symlink |
-| `~/.hermes/SOUL.md` | `~/.hermes/workspace/dot-hermes/SOUL.md` | out-of-store symlink |
-| `~/.hermes/workspace/AGENTS.md` | `~/.hermes/workspace/dot-hermes/workspace/AGENTS.md` | out-of-store symlink |
-| `~/.hermes/plugins/session-vault-export` | `~/.hermes/workspace/dot-hermes/plugins/session-vault-export` (ディレクトリ) | out-of-store symlink |
 | `~/.hermes/.env` | `secrets/hermes-mac.env` | sops-nix が復号した dotenv への symlink |
 | `~/.hermes/github-ssh-key` | `secrets/oberon.yaml` の `hermes-github-ssh-key` | sops-nix が復号した SSH 秘密鍵への symlink (mode 0400) |
 
-skill (`~/.hermes/workspace/dot-hermes/skills`) は symlink せず、`config.yaml` の `skills.create_dir` が直接指す。
-Hermes が新しく作る skill もここに入る。
-
-symlink の先は dot-hermes の clone である。
-そのため設定の変更は dotfiles の deploy とは無関係に、その場で効く。
+`~/.hermes/config.yaml`、`SOUL.md`、`workspace/AGENTS.md`、`plugins/session-vault-export`、
+`profiles/<name>/` の設定ファイルは、設定リポジトリの `bin/link` が clone への symlink にする。
 
 ## 事前に用意するもの
 
@@ -51,8 +50,8 @@ symlink の先は dot-hermes の clone である。
 
 mac-mini には、以前試したときの `~/.hermes/` が残っている場合がある (通常ファイルの `config.yaml`、`SOUL.md`、`auth.json` など)。
 古い `auth.json` の認証情報が使われるのを避けるため、古い `~/.hermes/` は退避する。
-退避は dot-hermes の clone を作る前に行う。
-順序は「退避、clone の作成 (「設定リポジトリ」の節)、deploy」である。
+退避は設定リポジトリの clone を作る前に行う。
+順序は「退避、clone の作成、deploy、`bin/link` での symlink の作成 (clone と `bin/link` は設定リポジトリの README)、本体の導入」である。
 この mac-mini では退避も clone の作成も済んでいるので、やり直さない。
 
 ```bash
@@ -62,8 +61,9 @@ mv ~/.hermes ~/.hermes.old
 退避先に同名のディレクトリが既にあると、その中へ入れ子で移動してしまう。
 退避先は存在しない名前にする。
 
-clone が `~/.hermes/workspace/dot-hermes` にある状態で `mv ~/.hermes ...` を実行すると、clone ごと移動する。
-その場合は clone を `~/.hermes/workspace/dot-hermes` に戻してから、手動で switch して symlink と secret を配置し直す (`docs/reference/mac-mini-deploy.md` の手動 fallback と同じ)。
+設定リポジトリの clone が `~/.hermes/workspace/` の下にある状態で `mv ~/.hermes ...` を実行すると、clone ごと移動する。
+その場合は clone を元の場所に戻してから、手動で switch して secret を配置し直し (`docs/reference/mac-mini-deploy.md` の手動 fallback と同じ)、
+設定リポジトリの README の手順で symlink を張り直す。
 
 ```bash
 sudo darwin-rebuild switch --flake ~/.dotfiles#kohei-m4-mac-mini
@@ -72,7 +72,7 @@ sudo darwin-rebuild switch --flake ~/.dotfiles#kohei-m4-mac-mini
 deploy 済みかどうかは次で確かめる。2 つとも symlink として表示されればよい。
 
 ```bash
-ls -l ~/.hermes/config.yaml ~/.hermes/.env
+ls -l ~/.hermes/.env ~/.hermes/github-ssh-key
 ```
 
 - Claude Console の API key。claude.ai の Settings > Billing で Console の organization をリンクし、
@@ -80,43 +80,6 @@ ls -l ~/.hermes/config.yaml ~/.hermes/.env
 - OpenCode Go の API key (oberon で使っているものと同じでよい)。
 - ntfy の topic 名。ntfy.sh の topic は名前を知っていれば誰でも読めるので、推測されにくい名前にする。
 - Tailscale の管理画面で HTTPS 証明書を有効にしておく。
-
-## 設定リポジトリ
-
-この mac-mini では、`~/.hermes/workspace/dot-hermes` にローカルのリポジトリを作成済みである。
-git config (名義、署名なし、`core.sshCommand`) と remote も設定済みである。
-
-初回の push には、次の 2 つが前提になる。
-
-- GitHub に private リポジトリ `thinceller/dot-hermes` があり、machine user (thinceller-hermes) が write 権限の招待を承諾している。
-- deploy で `~/.hermes/github-ssh-key` が配置されている。`core.sshCommand` がその鍵を読むため。
-
-前提がそろったら、次のコマンドで push する。
-
-```bash
-git -C ~/.hermes/workspace/dot-hermes push -u origin main
-```
-
-別のマシンで復元する場合や、clone を作り直す場合は、次のように clone して git config を設定する。
-
-```bash
-git clone -c core.sshCommand="ssh -i /Users/thinceller/.hermes/github-ssh-key -o IdentitiesOnly=yes -o IdentityAgent=none" \
-  git@github.com:thinceller/dot-hermes.git ~/.hermes/workspace/dot-hermes
-cd ~/.hermes/workspace/dot-hermes
-git config core.sshCommand "ssh -i /Users/thinceller/.hermes/github-ssh-key -o IdentitiesOnly=yes -o IdentityAgent=none"
-git config user.name "Hermes Agent"
-git config user.email "hermes@thinceller.dev"
-git config commit.gpgsign false
-```
-
-clone が無い間は、`~/.hermes/config.yaml` などの symlink が宙に浮く。
-
-Hermes は設定や skill を変えるたびに、このリポジトリへ commit と push を行う。
-手順は `workspace/AGENTS.md` にある。
-ただし、スラッシュコマンド (`/model --global` など) や設定画面からの変更は `config.yaml` を直接書き換えるので、自動では commit されない。
-差分が残っていたら、Hermes に依頼するか自分で commit する。
-この変更は dotfiles の CI を通らない。
-壊れた `config.yaml` が commit されても、気付くのは Hermes の起動時になる。
 
 ## 本体の導入
 
@@ -127,23 +90,35 @@ curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash -s -- --skip-
 ```
 
 `--skip-setup` を付けないと、インストーラがセットアップウィザードと `hermes gateway install` を続けて実行する。
-ウィザードは symlink 越しに dot-hermes の `config.yaml` を書き換え、secret を入れる前に gateway が常駐を始めてしまう。
+ウィザードは symlink 越しに設定リポジトリの `config.yaml` を書き換え、secret を入れる前に gateway が常駐を始めてしまう。
 
 本体は `~/.hermes/hermes-agent/`、ラッパーは `~/.local/bin/hermes` に入る。
 
 導入後に `ls -l ~/.hermes/config.yaml` を実行し、symlink のままであることを確認する。
-あわせて `git -C ~/.hermes/workspace/dot-hermes diff config.yaml` を実行し、意図しない差分が出ていないことを確認する。
-通常ファイルに置き換わっていたら、削除して switch し直す。
+あわせて設定リポジトリの clone で `git diff config.yaml` を実行し、意図しない差分が出ていないことを確認する。
+通常ファイルに置き換わっていたら、設定リポジトリの README の手順で symlink を張り直す。
 
-```bash
-sudo darwin-rebuild switch --flake ~/.dotfiles#kohei-m4-mac-mini
-```
+## Bot
+
+秘書チームとして、default (窓口) のほかに 3 つの profile を置く。
+
+| profile | 担当 | メインモデル | terminal |
+|---|---|---|---|
+| `mail` | メールのトリアージ、フィッシングの見守り | Anthropic の Sonnet 5.5 | docker (OrbStack) |
+| `finance` | 家計の見守り、サブスクの棚卸し | OpenCode Go の `claude-haiku-5-5` | docker (OrbStack) |
+| `sfl` | SFL の順位・日程・見所 | OpenCode Go の `claude-haiku-5-5` | なし (terminal と file を外す) |
+
+- profile の作り方と、その設定ファイルを symlink にする手順は、設定リポジトリの README にある。
+- `~/.hermes/profiles/<name>/.env` は `~/.hermes/.env` を指し、default と同じ secret を共有する。
+- default の gateway が `gateway.multiplex_profiles: true` で全 profile を受け持つ。
+- profile はファイルを隔離しない。terminal を持つ Bot は同じ OS ユーザーとしてホームディレクトリ全体を読めるので、
+  信用できない入力を読む `mail` と `finance` は terminal を docker backend で動かす。
 
 ## secret の実値を入れる
 
 Webapp のサインインに使うユーザー名とパスワードを設定する。
 このコマンドは gateway を常駐させる前に実行する。
-パスワードのハッシュと署名鍵を dot-hermes の `config.yaml` に書くため、gateway が動いていると、Hermes がその差分を commit して push するおそれがある。
+パスワードのハッシュと署名鍵を設定リポジトリの `config.yaml` に書くため、gateway が動いていると、Hermes がその差分を commit して push するおそれがある。
 
 ```bash
 hermes dashboard password --username thinceller
@@ -177,13 +152,9 @@ ntfy の 3 つのキーには同じ topic 名を入れる。
 `NTFY_ALLOWED_USERS` を設定しないので、ntfy は通知の送信専用になる。
 
 その後、`config.yaml` から `dashboard.basic_auth` のブロックだけを手で削除する。
-次のコマンドで、パスワードのハッシュと署名鍵が残っていないことを確かめる。
+設定リポジトリの clone で `git diff config.yaml` を実行し、パスワードのハッシュと署名鍵が残っていないことを確かめる。
 
-```bash
-git -C ~/.hermes/workspace/dot-hermes diff config.yaml
-```
-
-ブロックを削除した後に dot-hermes 側へ残った差分 (Hermes が足した `_config_version` など) は、内容を確かめてから dot-hermes に commit して push する。
+ブロックを削除した後に設定リポジトリ側へ残った差分 (Hermes が足した `_config_version` など) は、内容を確かめてから設定リポジトリに commit して push する。
 dotfiles の secret (`secrets/hermes-mac.env`) の変更は、dotfiles で commit して master に入れ、comin の deploy を待つ。
 
 `~/.hermes/.env` は復号済みファイルへの symlink である。
@@ -257,15 +228,22 @@ hermes gateway stop && hermes gateway start
 | 通知 | `hermes send --to ntfy "test"` | iPhone の ntfy アプリに届く |
 | vault への記録 | 「これ Inbox に: テスト」と送る | vault に commit が push され、名義が Hermes Agent |
 | セッションの書き出し | Webapp で `/new` を実行 | vault の `Agents/Hermes-Agent/sessions/` に Markdown が増える |
-| 設定の即時変更 | `/model --global` で別のモデルに切り替え、`ls -l ~/.hermes/config.yaml` と `git -C ~/.hermes/workspace/dot-hermes status --short` を見る | symlink のままで、dot-hermes の作業ツリーに差分が出る。`/model` はスラッシュコマンドで `config.yaml` を直接書き換えるため、自動では commit されない。Hermes に commit を依頼するか、自分で commit する |
+| 設定の即時変更 | `/model --global` で別のモデルに切り替え、`ls -l ~/.hermes/config.yaml` と設定リポジトリの `git status --short` を見る | symlink のままで、設定リポジトリの作業ツリーに差分が出る。`/model` はスラッシュコマンドで `config.yaml` を直接書き換えるため、自動では commit されない。Hermes に commit を依頼するか、自分で commit する |
 | 追従 | `hermes update --check` | 更新の有無が表示される |
 
 モデル ID `claude-sonnet-5-5` が Hermes 側で通らなかった場合は、`hermes model` で選び直す。
-その後、dot-hermes で `config.yaml` の diff を commit して push する。
+その後、設定リポジトリで `config.yaml` の diff を commit して push する。
+
+## home-manager の symlink からの移行
+
+以前は home-manager が root の 4 つの symlink を張っていた。
+`home.file` から外して deploy すると、home-manager はその link を消す。
+切り替えの間は gateway を止め、deploy の後に設定リポジトリの `bin/link` で張り直す。
+手順は設定リポジトリの README にある。
 
 ## 既知の注意点
 
-- Hermes が `config.yaml` を書き直すと、キーの並びや `_config_version` の差分が出る。commit は Hermes が行うので、差分は dot-hermes の履歴で確認できる。
+- Hermes が `config.yaml` を書き直すと、キーの並びや `_config_version` の差分が出る。commit は Hermes が行うので、差分は設定リポジトリの履歴で確認できる。
 - `hermes update` での更新は、dotfiles の履歴にも CI にも残らない。
 - upstream が `nix/pnpm-deps-hash` をプラットフォーム別に持つようになれば、Nix パッケージに戻せる。
 - oberon の Hermes (`hosts/oberon/hermes-agent.nix`) は別途撤去する。
