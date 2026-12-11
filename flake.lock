@@ -503,11 +503,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1795614222,
-        "narHash": "sha256-HAox1kt7KMnf3lzkxBn135kVvcnIThXYi4gDTt2CeMk=",
+        "lastModified": 1796933105,
+        "narHash": "sha256-35qxBnWNIblCdqeYdMuBkeSMw+LTsgG+zbXi2KEZ9SY=",
         "owner": "modem-dev",
         "repo": "hunk",
-        "rev": "015d39bf325cdaece3074a357785bb242e15b4c2",
+        "rev": "46e25a579a2c27a2a296d74a9179d786b058636c",
         "type": "github"
       },
       "original": {
