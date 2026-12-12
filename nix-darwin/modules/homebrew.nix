@@ -38,6 +38,7 @@
       "devin-desktop"
       "firefox"
       "ghostty"
+      "herdr-app"
       "hhkb-studio"
       "karabiner-elements"
       "keycastr"
