@@ -19,6 +19,10 @@
     watchIdAuth = true;
   };
 
+  homebrew.brews = [
+    "swiftly"
+  ];
+
   homebrew.casks = [
     "codex-app"
     "discord"
