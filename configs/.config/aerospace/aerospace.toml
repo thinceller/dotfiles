@@ -28,6 +28,7 @@ on-window-detected = [
   { if = 'test %{app-bundle-id} = com.gather.Gather', run = 'move-node-to-workspace A' },
   { if = 'test %{app-bundle-id} = com.gather.GatherV2', run = 'move-node-to-workspace A' },
   { if = 'test %{app-bundle-id} = com.anthropic.claudefordesktop', run = 'move-node-to-workspace C' },
+  { if = 'test %{app-bundle-id} = com.anthropic.aibo.macOS', run = 'move-node-to-workspace D' }, # Claude Duet
   { if = 'test %{app-bundle-id} = com.microsoft.VSCode', run = 'move-node-to-workspace E' },
   { if = 'test %{app-bundle-id} = com.todesktop.230313mzl4w4u92', run = 'move-node-to-workspace E' }, # Cursor
   { if = 'test %{app-bundle-id} = com.github.wez.wezterm', run = 'move-node-to-workspace T' },
