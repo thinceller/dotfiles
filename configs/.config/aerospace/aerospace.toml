@@ -34,6 +34,7 @@ on-window-detected = [
   { if = 'test %{app-bundle-id} = com.apple.Terminal', run = 'move-node-to-workspace T' },
   { if = 'test %{app-bundle-id} = org.alacritty', run = 'move-node-to-workspace T' },
   { if = 'test %{app-bundle-id} = com.mitchellh.ghostty', run = ['move-node-to-workspace T', 'layout floating'] },
+  { if = 'test %{app-bundle-id} = dev.herdr.app', run = 'move-node-to-workspace T' },
   { if = 'test %{app-bundle-id} = com.linear', run = 'move-node-to-workspace I' },
   { if = 'test %{app-bundle-id} = md.obsidian', run = 'move-node-to-workspace S' },
 
