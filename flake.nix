@@ -104,6 +104,11 @@
     # v2026.9.7 未満は OpenCode Go が 2026-09-08 から必須化した x-opencode-session
     # ヘッダを送らず、全リクエストが 400 MissingSessionID になる。
     hermes-agent.url = "github:NousResearch/hermes-agent/v2026.9.11";
+    # 自作 AeroSpace。ここで固定した rev を `nix run .#install-aerospace` がビルドして入れる。
+    aerospace = {
+      url = "github:thinceller/AeroSpace";
+      flake = false;
+    };
   };
 
   outputs =
@@ -132,7 +137,12 @@
         };
       };
       perSystem =
-        { config, pkgs, ... }:
+        {
+          config,
+          pkgs,
+          lib,
+          ...
+        }:
         {
           apps = {
             update = {
@@ -145,6 +155,27 @@
                 nvfetcher
               ''}/bin/update";
             };
+          }
+          // lib.optionalAttrs pkgs.stdenv.isDarwin {
+            install-aerospace =
+              let
+                # inputs.aerospace.rev だと評価時に tarball を取得してしまうので lock を直接読む
+                locked = (lib.importJSON ./flake.lock).nodes.aerospace.locked;
+              in
+              {
+                type = "app";
+                program = lib.getExe (
+                  pkgs.writeShellApplication {
+                    name = "install-aerospace";
+                    runtimeInputs = [ pkgs.git ];
+                    runtimeEnv = {
+                      AEROSPACE_REPO = "https://github.com/${locked.owner}/${locked.repo}.git";
+                      AEROSPACE_REV = locked.rev;
+                    };
+                    text = builtins.readFile ./scripts/install-aerospace.sh;
+                  }
+                );
+              };
           };
 
           # 更新ワークフロー (.github/workflows/update.yml) が Linux 上でビルドして

@@ -25,6 +25,9 @@ sudo darwin-rebuild switch --flake .#SC-N-843
 # Update all dependencies (flake.lock and external sources)
 nix run .#update
 
+# Build and install the AeroSpace fork pinned in flake.lock (macOS only, needs Xcode)
+nix run .#install-aerospace
+
 # Format all Nix and lua files
 nix fmt
 
