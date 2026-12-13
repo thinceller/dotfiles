@@ -156,7 +156,7 @@
               ''}/bin/update";
             };
           }
-          // lib.optionalAttrs pkgs.stdenv.isDarwin {
+          // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
             install-aerospace =
               let
                 # inputs.aerospace.rev だと評価時に tarball を取得してしまうので lock を直接読む
