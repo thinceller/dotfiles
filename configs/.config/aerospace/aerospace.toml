@@ -149,6 +149,12 @@ f = ["layout floating tiling", "mode main"]
 m = ["fullscreen", "mode main"]
 backspace = ["close-all-windows-but-current", "mode main"]
 
+# 仮想モニター (thinceller/AeroSpace フォークの split-monitor)
+# 区切り線の向きでキーを選んでいる: | で左右、- で上下に分割
+backslash = ["split-monitor horizontal", "mode main"]
+minus = ["split-monitor vertical", "mode main"]
+0 = ["split-monitor off", "mode main"]
+
 alt-shift-h = ["join-with left", "mode main"]
 alt-shift-j = ["join-with down", "mode main"]
 alt-shift-k = ["join-with up", "mode main"]
