@@ -19,17 +19,12 @@
     # (内部で brew cleanup を呼ぶ) が UntrustedTapError で exit 1 になる。
     taps = [
       {
-        name = "nikitabobko/tap";
-        trusted = true;
-      }
-      {
         name = "abue-ammar/tinycast";
         trusted = true;
       }
     ];
     casks = [
       "1password"
-      "aerospace"
       "alacritty"
       "arc"
       "azookey"
