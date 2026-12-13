@@ -25,6 +25,9 @@ sudo darwin-rebuild switch --flake .#SC-N-843
 # Update all dependencies (flake.lock and external sources)
 nix run .#update
 
+# Build and install the AeroSpace fork pinned in flake.lock (macOS only, needs Xcode)
+nix run .#install-aerospace
+
 # Format all Nix and lua files
 nix fmt
 
@@ -120,7 +123,7 @@ Skills are symlinked into `~/.claude/` via the `skillsDir` option, making them a
 
 #### Homebrew Management
 Homebrew packages are declaratively managed in `nix-darwin/modules/homebrew.nix`:
-- `taps`: Third-party taps (e.g., `nikitabobko/tap`)
+- `taps`: Third-party taps (e.g., `abue-ammar/tinycast`)
 - `brews`: CLI tools (currently empty; CLI tools available via nixpkgs/nvfetcher are preferred, e.g. `tcmux` is managed via nvfetcher + `buildGoModule` under `home-manager/programs/tmux/`)
 - `casks`: GUI applications
 - `onActivation.cleanup = "uninstall"`: Automatically removes undeclared packages

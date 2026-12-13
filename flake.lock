@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "aerospace": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797136828,
+        "narHash": "sha256-vyhaE18P66R7Ko9ap17lSQIU6c8fyvNvCNRkxu7hh58=",
+        "owner": "thinceller",
+        "repo": "AeroSpace",
+        "rev": "1fcc7bf63dc2af3113136006e9c275c002665563",
+        "type": "github"
+      },
+      "original": {
+        "owner": "thinceller",
+        "repo": "AeroSpace",
+        "type": "github"
+      }
+    },
     "bun2nix": {
       "inputs": {
         "flake-parts": "flake-parts_4",
@@ -787,6 +803,7 @@
     },
     "root": {
       "inputs": {
+        "aerospace": "aerospace",
         "cage": "cage",
         "comin": "comin",
         "disko": "disko",
