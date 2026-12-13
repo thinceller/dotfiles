@@ -12,4 +12,9 @@ git -C "$dir" fetch origin "$AEROSPACE_REV"
 # 前回のビルドが追跡ファイルを書き換えていても checkout できるようにする。
 git -C "$dir" checkout --force --detach "$AEROSPACE_REV"
 
+# direnv で入った devShell (dotfiles 自身のものなど) の CC / LD などが残っていると、
+# xcodebuild がそれをビルド設定として読み、ld に clang 用のオプションを渡して失敗する。
+unset CC CXX LD AR AS NM RANLIB STRIP OBJCOPY OBJDUMP SIZE STRINGS \
+  NIX_CC NIX_BINTOOLS NIX_CFLAGS_COMPILE NIX_LDFLAGS NIX_HARDENING_ENABLE
+
 nix develop "$dir" --command "$dir/install-without-brew.sh"
