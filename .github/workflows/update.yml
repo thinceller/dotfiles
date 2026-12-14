@@ -143,6 +143,21 @@ jobs:
             done
           fi
 
+      # install-aerospace は固定 rev のビルド済み Release を取得するので、Release がまだ無い
+      # (フォークの CI がビルド中か失敗した) rev では PR を作らない
+      - name: Check AeroSpace release
+        if: matrix.target.kind == 'flake' && matrix.target.name == 'aerospace'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          read -r repo rev < <(jq -r '.nodes.aerospace.locked | "\(.owner)/\(.repo) \(.rev)"' flake.lock)
+          if ! gh release view "build-$rev" --repo "$repo" > /dev/null; then
+            echo "::error::$repo has no release build-$rev yet. Check https://github.com/$repo/actions"
+            exit 1
+          fi
+
       # nvfetcher が tcmux をバンプすると Go module の vendorHash が古くなり
       # ビルドが hash mismatch で落ちるため、ここで新しい hash を書き戻す
       - name: Refresh tcmux vendorHash
