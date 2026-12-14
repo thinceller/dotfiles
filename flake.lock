@@ -519,11 +519,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1796933105,
-        "narHash": "sha256-35qxBnWNIblCdqeYdMuBkeSMw+LTsgG+zbXi2KEZ9SY=",
+        "lastModified": 1797216866,
+        "narHash": "sha256-sGWboFUW7yUcfvHJFj8fTAEAOokj4izfGUcKNApMB6w=",
         "owner": "modem-dev",
         "repo": "hunk",
-        "rev": "46e25a579a2c27a2a296d74a9179d786b058636c",
+        "rev": "b37382a64a9bc6d1aadf92131e2aafa8208699e8",
         "type": "github"
       },
       "original": {
