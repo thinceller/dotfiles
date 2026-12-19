@@ -30,6 +30,7 @@
       "azookey"
       "chatgpt"
       "claude"
+      "claude-duet"
       "devin-desktop"
       "firefox"
       "ghostty"
