@@ -46,8 +46,12 @@ public なリポジトリなので、private の設定リポジトリの名前�
 ### Dependency update PRs
 
 `.github/workflows/update.yml` が対象 (flake input / nvfetcher source) ごとに固定ブランチ
-`update/<target>` で PR を作り、毎日 / 手動起動で更新し続ける。CI 通過後は人が
-merge し、comin が deploy する。特定対象だけ更新したいときは
+`update/<target>` で PR を作り、毎日 / 手動起動で更新し続ける。merge は Claude Code の
+スケジュール済みタスク (リポジトリ外で管理) が毎日 10:13 JST に自動で行い、comin が deploy する。
+タスクは bot の `update/*` PR のうち、変更が `flake.lock` / `_sources/` / `tcmux.nix` だけで
+全 check が成功し conflict のないものを squash merge する。master の最新 Build が失敗中・実行中の
+日は何も merge しない。自動 merge を止めたい PR は draft にするか close する。
+特定対象だけ更新したいときは
 `gh workflow run update.yml -f target=<name>`。
 
 更新を恒久的に拒否したい input は `flake.nix` で commit / tag 固定し、`update.yml` の
