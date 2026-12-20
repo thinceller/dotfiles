@@ -20,27 +20,6 @@
         },
         "version": "9258f9f10c4c729d8296fce0e3ecb12543daad06"
     },
-    "fish-ghq": {
-        "cargoLock": null,
-        "date": "2021-07-16",
-        "extract": null,
-        "name": "fish-ghq",
-        "passthru": null,
-        "pinned": false,
-        "src": {
-            "deepClone": false,
-            "fetchSubmodules": false,
-            "leaveDotGit": false,
-            "name": null,
-            "owner": "decors",
-            "repo": "fish-ghq",
-            "rev": "cafaaabe63c124bf0714f89ec715cfe9ece87fa2",
-            "sha256": "sha256-6b1zmjtemNLNPx4qsXtm27AbtjwIZWkzJAo21/aVZzM=",
-            "sparseCheckout": [],
-            "type": "github"
-        },
-        "version": "cafaaabe63c124bf0714f89ec715cfe9ece87fa2"
-    },
     "gh-pr-graph": {
         "cargoLock": null,
         "date": null,
@@ -61,27 +40,6 @@
             "type": "github"
         },
         "version": "v0.15.2"
-    },
-    "hydro": {
-        "cargoLock": null,
-        "date": "2026-02-24",
-        "extract": null,
-        "name": "hydro",
-        "passthru": null,
-        "pinned": false,
-        "src": {
-            "deepClone": false,
-            "fetchSubmodules": false,
-            "leaveDotGit": false,
-            "name": null,
-            "owner": "jorgebucaran",
-            "repo": "hydro",
-            "rev": "f130b55ee3eaf099eccf588e2a62e5447068d120",
-            "sha256": "sha256-Dfq974KpD1mtQKznIlkXfZfDnSF/4MfLTA18Ak0LADE=",
-            "sparseCheckout": [],
-            "type": "github"
-        },
-        "version": "f130b55ee3eaf099eccf588e2a62e5447068d120"
     },
     "matt-pocock-skills": {
         "cargoLock": null,

@@ -3,6 +3,7 @@
 }:
 {
   imports = [
+    ./bash
     ./bat
     ./bottom
     ./claude-code
@@ -10,7 +11,6 @@
     ./codex
     ./delta
     ./direnv
-    ./fish
     ./fzf
     ./gh
     ./git

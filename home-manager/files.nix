@@ -16,12 +16,6 @@ in
   # brew bundle 後に trust store を書き戻そうとして "Refusing to write insecure trust store" で
   # 停止するため)。
   home.file = {
-    ".bashrc" = {
-      source = symlink /${rootDir}/.bashrc;
-    };
-    ".bash_profile" = {
-      source = symlink /${rootDir}/.bash_profile;
-    };
     # herdr プロジェクトランチャー (configs/bin/herdr-launch)。
     ".local/bin/herdr-launch" = {
       source = symlink /${rootDir}/bin/herdr-launch;

@@ -18,18 +18,6 @@
     };
     date = "2026-06-29";
   };
-  fish-ghq = {
-    pname = "fish-ghq";
-    version = "cafaaabe63c124bf0714f89ec715cfe9ece87fa2";
-    src = fetchFromGitHub {
-      owner = "decors";
-      repo = "fish-ghq";
-      rev = "cafaaabe63c124bf0714f89ec715cfe9ece87fa2";
-      fetchSubmodules = false;
-      sha256 = "sha256-6b1zmjtemNLNPx4qsXtm27AbtjwIZWkzJAo21/aVZzM=";
-    };
-    date = "2021-07-16";
-  };
   gh-pr-graph = {
     pname = "gh-pr-graph";
     version = "v0.15.2";
@@ -40,18 +28,6 @@
       fetchSubmodules = false;
       sha256 = "sha256-z8AiHzsnkrLK4WpvYeITPBF5RxAwNR4u3deTIojj9II=";
     };
-  };
-  hydro = {
-    pname = "hydro";
-    version = "f130b55ee3eaf099eccf588e2a62e5447068d120";
-    src = fetchFromGitHub {
-      owner = "jorgebucaran";
-      repo = "hydro";
-      rev = "f130b55ee3eaf099eccf588e2a62e5447068d120";
-      fetchSubmodules = false;
-      sha256 = "sha256-Dfq974KpD1mtQKznIlkXfZfDnSF/4MfLTA18Ak0LADE=";
-    };
-    date = "2026-02-24";
   };
   matt-pocock-skills = {
     pname = "matt-pocock-skills";
