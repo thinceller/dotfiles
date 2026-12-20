@@ -1,13 +1,3 @@
-[fish-ghq]
-src.git = "https://github.com/decors/fish-ghq"
-src.branch = "master"
-fetch.github = "decors/fish-ghq"
-
-[hydro]
-src.git = "https://github.com/jorgebucaran/hydro"
-src.branch = "main"
-fetch.github = "jorgebucaran/hydro"
-
 [direnv-nvim]
 src.git = "https://github.com/NotAShelf/direnv.nvim"
 src.branch = "main"

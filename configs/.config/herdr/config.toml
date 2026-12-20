@@ -6,7 +6,7 @@ onboarding = false
 
 [terminal]
 # 現状の login shell と揃える。shell_mode はデフォルトの "auto" のまま。
-default_shell = "fish"
+default_shell = "bash"
 
 [session]
 # tmux-continuum の `set -g @continuum-restore 'on'` に相当。
@@ -69,24 +69,24 @@ type = "pane"
 command = "gh pr-graph"
 description = "open gh pr-graph (PR dependency graph) in a temporary pane"
 
-# scratch fish shell — 今のペインを汚さず 1 発コマンドを叩く用。
+# scratch shell — 今のペインを汚さず 1 発コマンドを叩く用。
 # exit で popup が閉じる。
 [[keys.command]]
 key = "prefix+ctrl+enter"
 type = "popup"
-command = "fish -l"
-description = "open scratch fish shell in popup"
+command = "bash -l"
+description = "open scratch shell in popup"
 width = "80%"
 height = "80%"
 
 # プロジェクトランチャー — ghq+fzf でリポジトリを選び、定型レイアウト
 # (agent / editor タブ) の workspace を開く。configs/bin/herdr-launch 参照。
 # popup command は /bin/sh -c で実行され ~/.local/bin が PATH にない場合が
-# あるため、login fish 経由で起動する。
+# あるため、login bash 経由で起動する。
 [[keys.command]]
 key = "prefix+ctrl+o"
 type = "popup"
-command = "fish -l -c herdr-launch"
+command = "bash -lc herdr-launch"
 description = "open project launcher (ghq + fzf)"
 width = "80%"
 height = "60%"

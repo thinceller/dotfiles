@@ -2,7 +2,6 @@
 {
   programs.mise = {
     enable = true;
-    enableFishIntegration = true;
     globalConfig = {
       tools = {
         # Cloudflare CLI。mise は prerelease を latest 候補から外すため、"latest" だと
