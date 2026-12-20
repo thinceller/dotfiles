@@ -23,7 +23,5 @@ curl -fsSL https://raw.githubusercontent.com/thinceller/dotfiles/master/scripts/
 
 ## できること / できないこと
 
-- darwin configuration のビルドは不可 (Linux VM のため)。`nix eval --raw .#darwinConfigurations.<host>.system.drvPath` での評価検証を使ってください
-- `nixosConfigurations.oberon` (x86_64-linux) はビルド可能です (VM は 4 vCPU / 16 GB RAM / 30 GB disk)
+- darwin configuration のビルドは不可 (Linux VM のため)。`nix eval --raw .#darwinConfigurations.example.system.drvPath` での評価検証を使ってください
 - `nix fmt` は動作します (flake.nix の systems に x86_64-linux を追加済み)
-- sops secrets の復号は不可です (age 鍵が無いため)。eval には影響しません

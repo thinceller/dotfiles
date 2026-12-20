@@ -9,8 +9,8 @@ This is a Nix-based dotfiles repository using Nix Flakes, Nix Darwin, and Home M
 ### Repository Facts (also read by the auto mode classifier)
 
 - The repository (github.com/thinceller/dotfiles) is **public**: only this repo's own work belongs in commits and pushes here.
-- Merging to `master` auto-deploys the NixOS server `oberon` via comin (pull-based GitOps, ~60s polling). Treat a merge to `master` as a production deploy.
-- `secrets/*.yaml` are SOPS ciphertext — safe to read and commit. The age private key (`~/.config/sops/age/keys.txt`) must never be read or printed.
+- This repo holds only shared modules and an example host (`examples/darwin`). Real host configurations, secrets and ops docs live in a separate repository that consumes this flake as an input, and `master` reaches the machines only after that repository picks it up and builds it. Never write that repository's name, URL or contents here; when unsure whether something is machine-specific, it does not belong here.
+- The age private key (`~/.config/sops/age/keys.txt`) must never be read or printed.
 - CI (GitHub Actions) pushes build results to the Cachix cache `thinceller-dotfiles.cachix.org` using `CACHIX_AUTH_TOKEN`.
 - `darwin-rebuild switch` / `nixos-rebuild switch` alter live machine state and are not routine; `nix build` / `nix eval` / `nix fmt` are.
 
@@ -18,10 +18,6 @@ This is a Nix-based dotfiles repository using Nix Flakes, Nix Darwin, and Home M
 
 ### Building and Applying Configuration
 ```bash
-# Apply configuration for a specific host
-sudo darwin-rebuild switch --flake .#kohei-m4-mac-mini
-sudo darwin-rebuild switch --flake .#SC-N-843
-
 # Update all dependencies (flake.lock and external sources)
 nix run .#update
 
@@ -35,19 +31,11 @@ nix fmt
 nix develop -c pre-commit run --all-files
 ```
 
-kohei-m4-mac-mini と oberon は master push 時に comin が自動 deploy するので手動 switch は fallback
-(`docs/reference/mac-mini-deploy.md` / `docs/reference/oberon-deploy.md`)。
-
-mac-mini の Hermes Agent は公式インストーラで導入しており、設定の実体は private の
-設定リポジトリ (clone は `~/.hermes/workspace/` の下) にある。clone への symlink はその設定リポジトリの
-`bin/link` が張り、Nix が持つのは secret だけ (`home-manager/programs/hermes/`)。
-public なリポジトリなので、private の設定リポジトリの名前やパスを書かない。実機の手順は `docs/reference/hermes-mac-mini.md` を参照。
-
 ### Dependency update PRs
 
 `.github/workflows/update.yml` が対象 (flake input / nvfetcher source) ごとに固定ブランチ
 `update/<target>` で PR を作り、毎日 / 手動起動で更新し続ける。merge は Claude Code の
-スケジュール済みタスク (リポジトリ外で管理) が毎日 10:13 JST に自動で行い、comin が deploy する。
+スケジュール済みタスク (リポジトリ外で管理) が毎日 10:13 JST に自動で行う。
 タスクは bot の `update/*` PR のうち、変更が `flake.lock` / `_sources/` / `tcmux.nix` だけで
 全 check が成功し conflict のないものを squash merge する。master の最新 Build が失敗中・実行中の
 日は何も merge しない。自動 merge を止めたい PR は draft にするか close する。
@@ -64,31 +52,12 @@ bot の PR ブランチへ手で commit しても次回実行で上書きされ�
 (GitHub App、Contents / Pull requests の write)。設計は
 `docs/plans/2026-09-06-flake-update-pr-automation-design.md` を参照。
 
-### Working with Secrets
-```bash
-# Edit encrypted secrets file (automatically decrypts/encrypts)
-sops secrets/default.yaml
-
-# Generate new age encryption key for a new machine
-mkdir -p ~/.config/sops/age
-nix-shell -p age --run "age-keygen -o ~/.config/sops/age/keys.txt"
-
-# Display public key to add to .sops.yaml
-age-keygen -y ~/.config/sops/age/keys.txt
-
-# Re-encrypt secrets after adding/removing keys
-sops -r secrets/default.yaml
-```
-
-See `docs/reference/SOPS.md` for comprehensive secrets management documentation.
-
 See `docs/reference/SECURE_ENCLAVE_SSH.md` for the Secure Enclave SSH key used for github.com on personal Macs (manual setup, not managed by Nix).
 
 ### Verification (for coding agents)
 ```bash
 # Build configuration without applying (use for verification)
-nix build .#darwinConfigurations.kohei-m4-mac-mini.system --no-link
-nix build .#darwinConfigurations.SC-N-843.system --no-link
+nix build .#darwinConfigurations.example.system --no-link
 
 # Format check
 nix fmt
@@ -101,12 +70,8 @@ nix fmt
 Cloud sessions run on x86_64-linux, so darwin configurations cannot be **built** there. Use these instead:
 
 ```bash
-# Evaluate darwin configurations (catches most configuration errors)
-nix eval --raw .#darwinConfigurations.kohei-m4-mac-mini.system.drvPath
-nix eval --raw .#darwinConfigurations.SC-N-843.system.drvPath
-
-# oberon is x86_64-linux and can be built
-nix build .#nixosConfigurations.oberon.config.system.build.toplevel --no-link
+# Evaluate the example darwin configuration (catches most configuration errors)
+nix eval --raw .#darwinConfigurations.example.system.drvPath
 
 # Format check
 nix fmt
@@ -134,7 +99,7 @@ Homebrew packages are declaratively managed in `nix-darwin/modules/homebrew.nix`
 
 ### Adding New Configurations
 
-新規パッケージ / プログラム / out-of-store symlink / host / secret の追加手順は
+新規パッケージ / プログラム / out-of-store symlink の追加手順は
 `nix-helper` skill (`.claude/skills/nix-helper/SKILL.md`) が持っている。
 ここには skill がカバーしていないものだけを置く。
 
@@ -153,8 +118,7 @@ When adding a CLI tool that writes outside the project directory (caches, daemon
 
 Hermes kanban から dispatch された worker プロファイルがこのリポジトリで実装するときの補足。
 
-- ブランチ・検証・コミット・PR の手順は worker プロファイルの SOUL.md
-  (`hosts/oberon/hermes-profiles/worker/SOUL.md`) が定める。
+- ブランチ・検証・コミット・PR の手順は worker プロファイルの SOUL.md が定める。
 - 検証コマンドは上の「Verification on Claude Code on the web (cloud sessions)」と同じものを使う。
   worker は oberon (x86_64-linux) で動くため、darwin 構成は `nix build` ではなく
   `nix eval` で確認する。

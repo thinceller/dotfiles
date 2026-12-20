@@ -1,6 +1,5 @@
 # darwin 専用の fish 設定。portable 部分は common.nix にある。
 {
-  config,
   lib,
   ...
 }:
@@ -37,8 +36,6 @@
       fish_add_path /Applications/Ghostty.app/Contents/MacOS
       wt config shell init fish | source
       op completion fish | source
-      export TEST=$(cat ${config.sops.secrets.test.path})
-      export DISCORD_BOT_TOKEN=$(cat ${config.sops.secrets.discord-bot-token.path})
     '';
   };
 }

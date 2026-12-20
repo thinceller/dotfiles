@@ -1,5 +1,4 @@
 {
-  config,
   userConfig,
   ...
 }:
@@ -17,15 +16,6 @@ in
     # cage 等の XDG 準拠ツールが ~/.config, ~/.cache を参照するよう明示的に設定
     XDG_CONFIG_HOME = "$HOME/.config";
     XDG_CACHE_HOME = "$HOME/.cache";
-  };
-
-  sops = {
-    defaultSopsFile = ../../secrets/default.yaml;
-    age = {
-      keyFile = "${config.xdg.configHome}/sops/age/keys.txt";
-    };
-    secrets.test = { };
-    secrets.discord-bot-token = { };
   };
 
   home.stateVersion = "24.05";

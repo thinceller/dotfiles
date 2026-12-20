@@ -48,6 +48,9 @@
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # sops-nix / disko / comin / home-manager-stable / nixpkgs-stable / nixpkgs-cloudflared /
+    # hermes-agent はこのリポジトリ自身では使っていない。実機の構成を持つリポジトリが
+    # follows でこれらを参照し、ここの update.yml で更新されるので残している。
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -128,13 +131,7 @@
         treefmt-nix.flakeModule
       ];
       flake = {
-        darwinConfigurations = {
-          "kohei-m4-mac-mini" = import ./hosts/kohei-m4-mac-mini { inherit inputs; };
-          "SC-N-843" = import ./hosts/SC-N-843 { inherit inputs; };
-        };
-        nixosConfigurations = {
-          "oberon" = import ./hosts/oberon { inherit inputs; };
-        };
+        darwinConfigurations.example = import ./examples/darwin { inherit inputs; };
       };
       perSystem =
         {

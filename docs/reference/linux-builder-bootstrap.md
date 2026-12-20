@@ -32,7 +32,7 @@ fetch され (`run-builder` / `create-builder` の darwin スクリプト 2 本�
 Linux builder 無しで起動できる。
 
 ```bash
-sudo darwin-rebuild switch --flake .#kohei-m4-mac-mini
+sudo darwin-rebuild switch --flake <実機の構成を持つ flake>#<host>
 sudo launchctl kickstart -k system/org.nixos.nix-daemon   # trusted-users / machines を反映
 ```
 
@@ -45,7 +45,7 @@ binfmt 入り guest をビルドする (QEMU のコンパイルが走るため�
 launchd service が新しい guest で再起動し、x86_64-linux が実行可能になる。
 
 ```bash
-sudo darwin-rebuild switch --flake .#kohei-m4-mac-mini
+sudo darwin-rebuild switch --flake <実機の構成を持つ flake>#<host>
 ```
 
 > **PHASE 2 の switch 後は qcow2 を必ず作り直す**:
@@ -83,7 +83,7 @@ darwin の `build` job は `needs` でこれを待つ。**`config` 変更でも 
 手元の Mac から明示的に push したいときは以下 (新規マシンへ guest を配る場合など):
 
 ```bash
-nix build .#darwinConfigurations.kohei-m4-mac-mini.system --no-link --print-out-paths \
+nix build <実機の構成を持つ flake>#darwinConfigurations.<host>.system --no-link --print-out-paths \
   | cachix push thinceller-dotfiles
 ```
 
