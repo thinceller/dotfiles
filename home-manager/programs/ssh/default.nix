@@ -25,6 +25,9 @@
         HostName = "oberon";
         User = "thinceller";
         ServerAliveInterval = 60;
+        # 手元の LC_ALL=ja_JP.UTF-8 がそのまま渡ると、ja_JP の locale を持たない
+        # oberon の bash が警告を出し、nix copy や rsync のプロトコルが壊れる。
+        SetEnv.LC_ALL = "C.UTF-8";
       };
       # fallback: cloudflared 経由 (Tailscale 故障時 / 経路系 deploy 時)。
       "oberon-cf" = {
@@ -33,6 +36,7 @@
         IdentityFile = "~/.ssh/id_ed25519";
         ProxyCommand = "cloudflared access ssh --hostname %h";
         ServerAliveInterval = 60;
+        SetEnv.LC_ALL = "C.UTF-8";
       };
       # Forgejo SSH clone: clone URL は git@forgejo.thinceller.dev だが
       # tunnel ingress は forgejo-ssh.thinceller.dev に分かれているため、
