@@ -1,3 +1,6 @@
+# このリポジトリのモジュールを組み合わせた nix-darwin 構成の例。
+# CI はこれをビルドして、モジュールが壊れていないことを確かめ、cachix に載せる。
+# 実機の構成は別リポジトリでこのリポジトリを flake input として読み込んでいる。
 { inputs }:
 let
   inherit (inputs)
@@ -5,7 +8,6 @@ let
     nixpkgs
     nix-darwin
     home-manager
-    sops-nix
     edgepkgs
     nix-index-database
     gh-prism
@@ -14,7 +16,6 @@ let
     nixpkgs-gh
     hunk
     herdr
-    comin
     ;
   system = "aarch64-darwin";
   userConfig =
@@ -25,18 +26,13 @@ let
     {
       inherit username homeDir system;
       uid = 501;
-      hostname = "kohei-m4-mac-mini";
+      hostname = "example";
       dotfilesDir = homeDir + "/.dotfiles";
       isPersonal = true;
     };
 
-  pkgs-codex = import nixpkgs-codex {
-    inherit system;
-  };
-
-  pkgs-gh = import nixpkgs-gh {
-    inherit system;
-  };
+  pkgs-codex = import nixpkgs-codex { inherit system; };
+  pkgs-gh = import nixpkgs-gh { inherit system; };
 
   pkgs = import nixpkgs {
     inherit system;
@@ -46,16 +42,12 @@ let
       (_final: _prev: {
         cage = cage.packages.${system}.default;
         herdr = herdr.packages.${system}.default;
-        # gpt-5.5 サポート (codex 0.123+) のため、locked nixpkgs が
-        # 追いつくまで nixpkgs-codex から codex を上書き取得する。
         codex = pkgs-codex.codex;
-        # locked nixpkgs の gh が古いため、追いつくまで nixpkgs-gh から上書き取得する。
         gh = pkgs-gh.gh;
       })
     ];
   };
 
-  # Load the generated sources by nvfetcher
   sources = pkgs.callPackage ../../_sources/generated.nix { };
 in
 nix-darwin.lib.darwinSystem {
@@ -64,26 +56,39 @@ nix-darwin.lib.darwinSystem {
     inherit self system userConfig;
   };
   modules = [
-    ./darwin.nix
-    comin.darwinModules.comin
+    ../../nix-darwin/modules/users.nix
+    ../../nix-darwin/modules/shells.nix
+    ../../nix-darwin/modules/fonts.nix
+    ../../nix-darwin/modules/nix.nix
+    ../../nix-darwin/modules/nix-linux-builder.nix
+    ../../nix-darwin/modules/system.nix
+    ../../nix-darwin/modules/networking.nix
+    ../../nix-darwin/modules/homebrew.nix
+    ../../nix-darwin/modules/services/aerospace.nix
+    ../../nix-darwin/modules/services/karabiner-elements.nix
+    ../../nix-darwin/modules/programs/1password.nix
     home-manager.darwinModules.home-manager
     {
       home-manager.useGlobalPkgs = true;
       home-manager.useUserPackages = true;
       home-manager.backupFileExtension = "backup";
       home-manager.sharedModules = [
-        sops-nix.homeManagerModules.sops
         nix-index-database.homeModules.nix-index
         gh-prism.homeManagerModules.default
         hunk.homeManagerModules.default
       ];
       home-manager.extraSpecialArgs = {
-        inherit
-          userConfig
-          sources
-          ;
+        inherit userConfig sources;
       };
-      home-manager.users."${userConfig.username}" = import ./home.nix;
+      home-manager.users.${userConfig.username} = {
+        imports = [
+          ../../home-manager/programs
+          ../../home-manager/modules/common.nix
+          ../../home-manager/modules/pkgs
+          ../../home-manager/files.nix
+          ../../home-manager/services
+        ];
+      };
     }
   ];
 }

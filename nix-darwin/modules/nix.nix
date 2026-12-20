@@ -20,7 +20,7 @@
       # デフォルトの cache.nixos.org を潰さないよう `extra-` プレフィックス必須。
       extra-substituters = [
         "https://devenv.cachix.org"
-        # CI が darwin closure を push しているので、comin と手動 switch のビルドを
+        # CI が構成例の darwin closure を push しているので、共通部分のビルドを
         # substitute で済ませる。
         "https://thinceller-dotfiles.cachix.org"
       ];

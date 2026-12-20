@@ -4,7 +4,7 @@
 
 ## 概要
 
-個人 Mac (`hosts/kohei-m4-mac-mini`, `userConfig.isPersonal = true`) では、github.com への SSH 認証と git commit 署名を 1Password SSH agent ではなく macOS Secure Enclave の鍵で行っている。
+個人 Mac (`userConfig.isPersonal = true` のホスト) では、github.com への SSH 認証と git commit 署名を 1Password SSH agent ではなく macOS Secure Enclave の鍵で行っている。
 
 理由は Claude Code の Remote Control との相性である。モバイルから Mac のセッションを操作すると、1Password の鍵利用承認プロンプトが Mac 上に出てモバイルからは承認できず作業が止まる。1Password 側にリモート承認・承認省略の機能は無い (feature request CFP-19201、回答なし)。
 

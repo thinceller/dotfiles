@@ -21,15 +21,6 @@ in
 
   programs.gpg.enable = true;
 
-  # Cloudflare Access (Forgejo CLI) の Service Token を含む git の include ファイルを
-  # sops で暗号化して管理する。home-manager の activation で復号され、
-  # ~/.config/git/cloudflare-access.gitconfig に symlink される。
-  sops.secrets."cloudflare-access.gitconfig" = {
-    sopsFile = ../../../secrets/cloudflare-access.gitconfig;
-    format = "binary";
-    path = "${config.home.homeDirectory}/.config/git/cloudflare-access.gitconfig";
-  };
-
   programs.git = {
     signing = {
       format = "ssh";
@@ -63,13 +54,6 @@ in
             if isPersonal then "${sshSignSe}" else "/Applications/1Password.app/Contents/MacOS/op-ssh-sign";
         };
       };
-      # forgejo.thinceller.dev (Forgejo) は Cloudflare Access で保護されているので、
-      # 該当ドメインを remote に持つリポジトリでのみ Service Token 用の
-      # extraHeader を含むローカル設定ファイルを include する。
-      # 実体は secrets/cloudflare-access.gitconfig (sops暗号化) を home-manager の
-      # sops モジュールが activation で復号して配置している (上の sops.secrets 参照)。
-      includeIf."hasconfig:remote.*.url:https://forgejo.thinceller.dev/**".path =
-        "${config.home.homeDirectory}/.config/git/cloudflare-access.gitconfig";
     };
     ignores = [
       ".DS_Store"
