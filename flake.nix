@@ -14,12 +14,8 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    # NixOS サーバ (oberon) 用は cache hit 率の高い stable channel を使う。
-    # unstable はビルドキャッシュが Hydra に追いつかないことがあり、
-    # 2GB RAM の kexec installer 上で大きな build が走ると OOM するため。
-    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-25.11";
     # activate-user 削除 (nix-darwin #1825) の直前に固定。comin の darwin deploy が
-    # activate-user を前提にしており壊れるため (nlewo/comin#238)。comin input を
+    # activate-user を前提にしており壊れるため (nlewo/comin#238)。comin を
     # comin#239 を含む rev に上げたら pin を外し、update.yml の pinned からも消す。
     nix-darwin = {
       url = "github:LnL7/nix-darwin/99de553ddfa9052644c6df5f621eb0ddc6812e51";
@@ -28,13 +24,6 @@
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-    # oberon (NixOS stable) 用。HM master は nixpkgs unstable の
-    # lib/services/lib.nix を要求し stable pkgs では評価できないため、
-    # stable と同世代の release branch を別 input で持つ。
-    home-manager-stable = {
-      url = "github:nix-community/home-manager/release-25.11";
-      inputs.nixpkgs.follows = "nixpkgs-stable";
     };
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
@@ -47,22 +36,6 @@
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-    # sops-nix / disko / comin / home-manager-stable / nixpkgs-stable / nixpkgs-cloudflared /
-    # hermes-agent はこのリポジトリ自身では使っていない。実機の構成を持つリポジトリが
-    # follows でこれらを参照し、ここの update.yml で更新されるので残している。
-    sops-nix = {
-      url = "github:Mic92/sops-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    disko = {
-      url = "github:nix-community/disko";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    # oberon を pull 型 GitOps でデプロイするためのツール。
-    comin = {
-      url = "github:nlewo/comin";
-      inputs.nixpkgs.follows = "nixpkgs-stable";
     };
     edgepkgs = {
       url = "github:natsukium/edgepkgs";
@@ -97,16 +70,6 @@
     # cache.nixos.org にビルド済みの最新を選んでいる。
     # 通常の nixpkgs が追いついたら削除する。
     nixpkgs-gh.url = "github:NixOS/nixpkgs/9387b3fcc0c2";
-    # cloudflared 2026.10.3 (Go 1.27.3 ビルド: eMudhra 中間証明書の失効対応) を含む
-    # nixos-unstable-small のリビジョン。oberon の services.cloudflared.package 用。
-    # 通常の nixpkgs が 2026.10.2 以上に追いついたら削除する (pin なので update PR は来ない)。
-    nixpkgs-cloudflared.url = "github:NixOS/nixpkgs/efdabaf43b36";
-    # hermes-agent は nixos-unstable + uv2nix で独自ビルドするため nixpkgs follows は付けない。
-    # oberon の本番稼働に直結するので main ではなくリリースタグに pin する
-    # (2026-09-02 の main は py-modules 漏れで gateway がクラッシュループした)。
-    # v2026.9.7 未満は OpenCode Go が 2026-09-08 から必須化した x-opencode-session
-    # ヘッダを送らず、全リクエストが 400 MissingSessionID になる。
-    hermes-agent.url = "github:NousResearch/hermes-agent/v2026.9.11";
     # 自作 AeroSpace。ここで固定した rev のビルド済み Release を `nix run .#install-aerospace` が入れる。
     aerospace = {
       url = "github:thinceller/AeroSpace";
