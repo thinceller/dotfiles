@@ -31,15 +31,15 @@
   };
   matt-pocock-skills = {
     pname = "matt-pocock-skills";
-    version = "6634aff3416b6cd9cc6ac825ab68349096ff35eb";
+    version = "688f28b1fffc493a91d0d92f4a41ec1a8a853194";
     src = fetchFromGitHub {
       owner = "mattpocock";
       repo = "skills";
-      rev = "6634aff3416b6cd9cc6ac825ab68349096ff35eb";
+      rev = "688f28b1fffc493a91d0d92f4a41ec1a8a853194";
       fetchSubmodules = false;
-      sha256 = "sha256-4hKYMz0//J5qbnQK8kNRJ5Vf/4oVByDMbnRZwazRuGM=";
+      sha256 = "sha256-UxnLdzz4tYBNmHkEO561veiUpxpR4iMlgHQL5dLLuTw=";
     };
-    date = "2026-12-19";
+    date = "2026-12-23";
   };
   tcmux = {
     pname = "tcmux";
