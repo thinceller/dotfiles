@@ -74,11 +74,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797630199,
-        "narHash": "sha256-TAb0pwsBxTykdjSTa9JlvuQcGGiQz6kxJy+s4nNp1sA=",
+        "lastModified": 1798106592,
+        "narHash": "sha256-C73sB6ZY1+4InpUSuSxt56oZ1to2KPasT7psiGWeWTI=",
         "owner": "natsukium",
         "repo": "edgepkgs",
-        "rev": "8eeb24b392f025454021b79dda33d78ccc81bbb6",
+        "rev": "87a73d693688ca7c2ebad6455f7b5c7022d076d9",
         "type": "github"
       },
       "original": {
