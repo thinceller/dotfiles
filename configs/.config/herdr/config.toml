@@ -6,7 +6,9 @@ onboarding = false
 
 [terminal]
 # 現状の login shell と揃える。shell_mode はデフォルトの "auto" のまま。
-default_shell = "bash"
+# 絶対パスにする理由: PATH で探すと、direnv の devShell 内から server を起動したときに
+# readline のない stdenv の bash が選ばれ、全ペインで ble.sh と補完が動かなくなる。
+default_shell = "/run/current-system/sw/bin/bash"
 
 [session]
 # tmux-continuum の `set -g @continuum-restore 'on'` に相当。
@@ -74,7 +76,7 @@ description = "open gh pr-graph (PR dependency graph) in a temporary pane"
 [[keys.command]]
 key = "prefix+ctrl+enter"
 type = "popup"
-command = "bash -l"
+command = "/run/current-system/sw/bin/bash -l"
 description = "open scratch shell in popup"
 width = "80%"
 height = "80%"
