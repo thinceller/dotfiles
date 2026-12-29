@@ -43,7 +43,7 @@
     },
     "matt-pocock-skills": {
         "cargoLock": null,
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "extract": null,
         "name": "matt-pocock-skills",
         "passthru": null,
@@ -55,12 +55,12 @@
             "name": null,
             "owner": "mattpocock",
             "repo": "skills",
-            "rev": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
-            "sha256": "sha256-eypp4zpMWzfbE2vC3VZoNG/eOM4QcpPye50PMTPE6L4=",
+            "rev": "558baad362af1352fb24c7998d758ba15ed8d581",
+            "sha256": "sha256-pMzH5b/Cli220SwAfGRBClUT2EsShgoivC1O+0XPbrA=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "a4351dd7ce7ab86cc94a183efb05abaccbae2470"
+        "version": "558baad362af1352fb24c7998d758ba15ed8d581"
     },
     "tcmux": {
         "cargoLock": null,
