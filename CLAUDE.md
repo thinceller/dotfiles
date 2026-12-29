@@ -99,7 +99,7 @@ Homebrew packages are declaratively managed in `nix-darwin/modules/homebrew.nix`
 
 ### Adding New Configurations
 
-新規パッケージ / プログラム / out-of-store symlink の追加手順は
+新規パッケージ / プログラム / `configs/` の設定ファイルの追加手順は
 `nix-helper` skill (`.claude/skills/nix-helper/SKILL.md`) が持っている。
 ここには skill がカバーしていないものだけを置く。
 

@@ -27,7 +27,6 @@ let
       inherit username homeDir system;
       uid = 501;
       hostname = "example";
-      dotfilesDir = homeDir + "/.dotfiles";
       isPersonal = true;
     };
 

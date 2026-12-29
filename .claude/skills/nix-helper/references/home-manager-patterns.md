@@ -129,21 +129,17 @@ in
 }
 ```
 
-### Out-of-Store Symlinks
+### Files under `configs/`
 
-For configs that need editing without rebuild:
+Edits take effect after a switch:
 
 ```nix
-{ config, userConfig, ... }:
+_:
 let
-  rootDir = userConfig.dotfilesDir + "/configs";
-  symlink = config.lib.file.mkOutOfStoreSymlink;
+  configs = ../configs;
 in
 {
-  xdg.configFile."nvim" = {
-    source = symlink /${rootDir}/.config/nvim;
-    recursive = true;
-  };
+  xdg.configFile."wezterm/wezterm.lua".source = configs + /.config/wezterm/wezterm.lua;
 }
 ```
 

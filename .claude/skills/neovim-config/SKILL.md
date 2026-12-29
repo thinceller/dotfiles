@@ -124,7 +124,7 @@ end, { desc = "Description" })
 
 ## Configuration Notes
 
-1. **Out-of-Store Symlinks**: Edits apply immediately without Nix rebuild
+1. **Deployed via Nix**: Edits to `lua/` apply only after a switch
 2. **Format on Save**: Enabled by default (1 second timeout)
 3. **Backup Directory**: Unused configs stored in `lua/plugins/backup/`
 
