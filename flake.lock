@@ -3,11 +3,11 @@
     "aerospace": {
       "flake": false,
       "locked": {
-        "lastModified": 1797746137,
-        "narHash": "sha256-bD/9G/NqPx4ztHDNQW7mdv+RuPbgMUjN81bWY4J49WQ=",
+        "lastModified": 1798341575,
+        "narHash": "sha256-W78VyioOdg4x8r2x4zmoBBmEfB+9RUKDD/34rO3Y9Ko=",
         "owner": "thinceller",
         "repo": "AeroSpace",
-        "rev": "db7f449926cf7cfb8cc9c1ac18ebc23a2c15c522",
+        "rev": "6df9602deee0de9615cf60f0c3326fdf5c4bffc7",
         "type": "github"
       },
       "original": {
