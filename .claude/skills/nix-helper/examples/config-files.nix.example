@@ -1,0 +1,28 @@
+# Example: Config Files under configs/
+# Path: home-manager/files.nix
+#
+# Files are deployed through the Nix store: they are read-only at the
+# destination, and edits take effect only after a switch.
+
+_:
+let
+  configs = ../configs;
+in
+{
+  xdg.configFile = {
+    # Directory. Do not set `recursive = true`: when the target is already a
+    # directory symlink, home-manager follows it and writes into its destination.
+    "aerospace".source = configs + /.config/aerospace;
+
+    # Single file. Use this when the app writes other files (logs, sockets, state)
+    # to the same directory.
+    "herdr/config.toml".source = configs + /.config/herdr/config.toml;
+  };
+}
+
+# ---
+
+# When NOT to use configs/:
+# - Configs managed entirely by Home Manager options
+# - Configs with secrets
+# - Configs generated from Nix expressions

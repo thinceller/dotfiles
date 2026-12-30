@@ -19,7 +19,7 @@ in
     withPython3 = false;
     withRuby = false;
     # init.lua は home-manager に生成させ、lua/ 配下のモジュールをここから読み込む。
-    # configs/.config/nvim/lua/ は files.nix で out-of-store symlink され live-edit 可能。
+    # configs/.config/nvim/lua/ は files.nix で配置する。
     initLua = ''
       require("base")
       require("keymaps")

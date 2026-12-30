@@ -14,7 +14,7 @@
   ...
 }:
 let
-  inherit (userConfig) homeDir dotfilesDir;
+  inherit (userConfig) homeDir;
 
   # ble.sh の sabbrev は Space で展開される。fish の setCursor 相当の機能はない。
   abbrs = {
@@ -76,8 +76,9 @@ in
         source ${pkgs.blesh}/share/blesh/ble.sh --attach=none
       '')
       ''
-        if [[ -f "${dotfilesDir}/env.sh" ]]; then
-          source "${dotfilesDir}/env.sh"
+        # Nix で管理しない、マシンごとの環境変数。
+        if [[ -f "${config.xdg.configHome}/bash/env.sh" ]]; then
+          source "${config.xdg.configHome}/bash/env.sh"
         fi
 
         eval "$(herdr completion bash)"
