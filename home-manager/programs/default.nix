@@ -3,6 +3,7 @@
 }:
 {
   imports = [
+    ./aerospace
     ./bash
     ./bat
     ./bottom

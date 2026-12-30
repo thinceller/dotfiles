@@ -1,4 +1,19 @@
 {
+    "aerospace": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "aerospace",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-pyNpzjcAtRcVETINVxBNqGjbMcHTKZKEjgCZNJCowEM=",
+            "type": "url",
+            "url": "https://github.com/thinceller/AeroSpace/releases/download/build-6df9602deee0de9615cf60f0c3326fdf5c4bffc7/AeroSpace.zip"
+        },
+        "version": "6df9602deee0de9615cf60f0c3326fdf5c4bffc7"
+    },
     "direnv-nvim": {
         "cargoLock": null,
         "date": "2026-06-29",
