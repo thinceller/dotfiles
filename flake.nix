@@ -70,11 +70,6 @@
     # cache.nixos.org にビルド済みの最新を選んでいる。
     # 通常の nixpkgs が追いついたら削除する。
     nixpkgs-gh.url = "github:NixOS/nixpkgs/9387b3fcc0c2";
-    # 自作 AeroSpace。ここで固定した rev のビルド済み Release を `nix run .#install-aerospace` が入れる。
-    aerospace = {
-      url = "github:thinceller/AeroSpace";
-      flake = false;
-    };
   };
 
   outputs =
@@ -117,25 +112,15 @@
             };
           }
           // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-            install-aerospace =
-              let
-                # inputs.aerospace.rev だと評価時に tarball を取得してしまうので lock を直接読む
-                locked = (lib.importJSON ./flake.lock).nodes.aerospace.locked;
-              in
-              {
-                type = "app";
-                program = lib.getExe (
-                  pkgs.writeShellApplication {
-                    name = "install-aerospace";
-                    runtimeInputs = [ pkgs.curl ];
-                    runtimeEnv = {
-                      AEROSPACE_REPO = "${locked.owner}/${locked.repo}";
-                      AEROSPACE_REV = locked.rev;
-                    };
-                    text = builtins.readFile ./scripts/install-aerospace.sh;
-                  }
-                );
-              };
+            install-aerospace = {
+              type = "app";
+              program = lib.getExe (
+                import ./home-manager/programs/aerospace/install.nix {
+                  inherit pkgs;
+                  sources = pkgs.callPackage ./_sources/generated.nix { };
+                }
+              );
+            };
           };
 
           # 更新ワークフロー (.github/workflows/update.yml) が Linux 上でビルドして

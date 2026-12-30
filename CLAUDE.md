@@ -21,7 +21,7 @@ This is a Nix-based dotfiles repository using Nix Flakes, Nix Darwin, and Home M
 # Update all dependencies (flake.lock and external sources)
 nix run .#update
 
-# Install the prebuilt AeroSpace fork release for the rev pinned in flake.lock (macOS only)
+# Install the AeroSpace fork by hand (switch does this automatically; use it when that failed; macOS only)
 nix run .#install-aerospace
 
 # Format all Nix and lua files

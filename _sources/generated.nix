@@ -6,6 +6,14 @@
   dockerTools,
 }:
 {
+  aerospace = {
+    pname = "aerospace";
+    version = "6df9602deee0de9615cf60f0c3326fdf5c4bffc7";
+    src = fetchurl {
+      url = "https://github.com/thinceller/AeroSpace/releases/download/build-6df9602deee0de9615cf60f0c3326fdf5c4bffc7/AeroSpace.zip";
+      sha256 = "sha256-pyNpzjcAtRcVETINVxBNqGjbMcHTKZKEjgCZNJCowEM=";
+    };
+  };
   direnv-nvim = {
     pname = "direnv-nvim";
     version = "9258f9f10c4c729d8296fce0e3ecb12543daad06";

@@ -15,3 +15,8 @@ fetch.github = "mattpocock/skills"
 [gh-pr-graph]
 src.github = "orangain/gh-pr-graph"
 fetch.github = "orangain/gh-pr-graph"
+
+[aerospace]
+src.git = "https://github.com/thinceller/AeroSpace"
+src.branch = "main"
+fetch.url = "https://github.com/thinceller/AeroSpace/releases/download/build-$ver/AeroSpace.zip"
