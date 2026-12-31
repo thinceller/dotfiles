@@ -8,11 +8,12 @@
 {
   aerospace = {
     pname = "aerospace";
-    version = "6df9602deee0de9615cf60f0c3326fdf5c4bffc7";
+    version = "ad323396996360da4144859e42c18e48c1134ac0";
     src = fetchurl {
-      url = "https://github.com/thinceller/AeroSpace/releases/download/build-6df9602deee0de9615cf60f0c3326fdf5c4bffc7/AeroSpace.zip";
-      sha256 = "sha256-pyNpzjcAtRcVETINVxBNqGjbMcHTKZKEjgCZNJCowEM=";
+      url = "https://github.com/thinceller/AeroSpace/releases/download/build-ad323396996360da4144859e42c18e48c1134ac0/AeroSpace.zip";
+      sha256 = "sha256-vk0ExfuTszIIkJgcXUX/fUOd5ggGJKAh1V9nBFZxpRc=";
     };
+    date = "2026-12-30";
   };
   direnv-nvim = {
     pname = "direnv-nvim";

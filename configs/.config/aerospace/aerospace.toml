@@ -73,6 +73,10 @@ alt-shift-l = "move right"
 alt-shift-minus = "resize smart -50"
 alt-shift-equal = "resize smart +50"
 
+# フォーカス中の仮想モニターの大きさを変える (上の resize と同じ操作感。分割していないときは何もしない)
+alt-ctrl-minus = "resize-monitor -50"
+alt-ctrl-equal = "resize-monitor +50"
+
 alt-1 = "workspace 1"
 alt-2 = "workspace 2"
 alt-3 = "workspace 3"
